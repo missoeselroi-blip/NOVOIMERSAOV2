@@ -256,7 +256,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
               setUser(userData);
             }
           } catch (error: any) {
-            console.warn("Could not sync user data (possibly offline or rules propagation):", error);
+            if (error.message?.includes('offline')) {
+              console.log("Auth: Modo offline detectado no carregamento de perfil.");
+            } else {
+              console.warn("Could not sync user data (possibly missing document or permissions):", error.code || error.message);
+            }
           }
           
           unsubscribeUser = onSnapshot(userDocRef, (doc) => {
